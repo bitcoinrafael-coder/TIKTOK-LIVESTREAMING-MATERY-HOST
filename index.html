@@ -1,0 +1,1091 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MEC Live Script — AI & Maritime 2030</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Barlow+Condensed:wght@300;400;600;700&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #050d1a;
+    --navy2: #0a1628;
+    --cyan: #00e5ff;
+    --cyan2: #00b4cc;
+    --gold: #ffc107;
+    --gold2: #e6a800;
+    --green: #00ff88;
+    --red: #ff4444;
+    --white: #e8f4f8;
+    --gray: #7a9ab0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--navy);
+    color: var(--white);
+    font-family: 'Barlow Condensed', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, #020810 0%, #0a1e35 50%, #020810 100%);
+    border-bottom: 2px solid var(--cyan);
+    padding: 20px 24px 16px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 4px 30px rgba(0,229,255,0.15);
+  }
+
+  .header-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .mec-logo {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 22px;
+    font-weight: 900;
+    color: var(--cyan);
+    letter-spacing: 3px;
+    text-shadow: 0 0 20px rgba(0,229,255,0.5);
+  }
+
+  .mec-logo span { color: var(--gold); }
+
+  .live-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(255,68,68,0.15);
+    border: 1px solid var(--red);
+    padding: 6px 14px;
+    border-radius: 4px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    color: var(--red);
+    letter-spacing: 2px;
+  }
+
+  .live-dot {
+    width: 8px; height: 8px;
+    background: var(--red);
+    border-radius: 50%;
+    animation: blink 1s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.2; }
+  }
+
+  .episode-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 1px;
+    text-align: center;
+    opacity: 0.9;
+  }
+
+  /* TIMER BAR */
+  .timer-bar {
+    background: var(--navy2);
+    border-bottom: 1px solid rgba(0,229,255,0.2);
+    padding: 10px 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  .timer-display {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 28px;
+    color: var(--cyan);
+    text-shadow: 0 0 15px rgba(0,229,255,0.6);
+    letter-spacing: 2px;
+  }
+
+  .timer-controls {
+    display: flex;
+    gap: 8px;
+  }
+
+  .btn {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 1px;
+    padding: 8px 16px;
+    border: none;
+    cursor: pointer;
+    border-radius: 3px;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  .btn-start { background: var(--green); color: #000; }
+  .btn-pause { background: var(--gold); color: #000; }
+  .btn-reset { background: rgba(255,255,255,0.1); color: var(--white); border: 1px solid rgba(255,255,255,0.2); }
+  .btn:hover { transform: scale(1.05); filter: brightness(1.2); }
+
+  .segment-info {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--gold);
+    text-align: right;
+  }
+
+  /* PROGRESS */
+  .progress-container {
+    padding: 8px 24px;
+    background: var(--navy2);
+    border-bottom: 1px solid rgba(0,229,255,0.1);
+  }
+
+  .progress-bar {
+    height: 3px;
+    background: rgba(255,255,255,0.1);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--cyan), var(--gold));
+    border-radius: 2px;
+    transition: width 0.5s ease;
+    width: 0%;
+  }
+
+  .progress-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 4px;
+    font-size: 10px;
+    color: var(--gray);
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  /* SEGMENTS NAV */
+  .seg-nav {
+    display: flex;
+    gap: 6px;
+    padding: 10px 24px;
+    background: rgba(0,0,0,0.3);
+    border-bottom: 1px solid rgba(0,229,255,0.1);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .seg-nav::-webkit-scrollbar { display: none; }
+
+  .seg-pill {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 9px;
+    padding: 5px 10px;
+    border-radius: 20px;
+    cursor: pointer;
+    white-space: nowrap;
+    letter-spacing: 0.5px;
+    transition: all 0.2s;
+    border: 1px solid rgba(255,255,255,0.15);
+    background: transparent;
+    color: var(--gray);
+  }
+
+  .seg-pill.active {
+    background: var(--cyan);
+    color: #000;
+    border-color: var(--cyan);
+    font-weight: 700;
+  }
+
+  .seg-pill:hover:not(.active) {
+    border-color: var(--cyan);
+    color: var(--cyan);
+  }
+
+  /* MAIN CONTENT */
+  .content { padding: 16px; max-width: 900px; margin: 0 auto; }
+
+  /* SEGMENT CARD */
+  .segment-card {
+    margin-bottom: 12px;
+    border-radius: 8px;
+    border: 1px solid rgba(0,229,255,0.15);
+    overflow: hidden;
+    transition: all 0.3s;
+    background: var(--navy2);
+  }
+
+  .segment-card.active-seg {
+    border-color: var(--cyan);
+    box-shadow: 0 0 25px rgba(0,229,255,0.2);
+  }
+
+  .segment-card.done-seg {
+    opacity: 0.5;
+    border-color: rgba(0,255,136,0.2);
+  }
+
+  .seg-header {
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .seg-header:hover { background: rgba(0,229,255,0.05); }
+
+  .seg-number {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--navy);
+    background: var(--cyan);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .seg-number.gold { background: var(--gold); }
+  .seg-number.green { background: var(--green); }
+  .seg-number.red { background: var(--red); }
+
+  .seg-meta { flex: 1; }
+
+  .seg-title {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 12px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 3px;
+  }
+
+  .active-seg .seg-title { color: var(--gold); }
+
+  .seg-subtitle {
+    font-size: 14px;
+    color: var(--white);
+    font-weight: 600;
+  }
+
+  .seg-duration {
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 13px;
+    color: var(--gold);
+    text-align: right;
+    flex-shrink: 0;
+  }
+
+  .seg-status {
+    font-size: 18px;
+    flex-shrink: 0;
+  }
+
+  /* SEGMENT BODY */
+  .seg-body {
+    display: none;
+    padding: 0 18px 18px;
+    border-top: 1px solid rgba(0,229,255,0.1);
+  }
+
+  .seg-body.open { display: block; }
+
+  /* SPEAKER BLOCKS */
+  .speaker-block {
+    margin: 14px 0;
+    border-radius: 6px;
+    overflow: hidden;
+  }
+
+  .speaker-label {
+    padding: 7px 14px;
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .speaker-label.host { background: linear-gradient(90deg, #1a0a2e, #2a1050); color: #cc88ff; border-left: 3px solid #cc88ff; }
+  .speaker-label.rafael { background: linear-gradient(90deg, #0a1e35, #0a2a40); color: var(--cyan); border-left: 3px solid var(--cyan); }
+  .speaker-label.both { background: linear-gradient(90deg, #1a1a0a, #2a2800); color: var(--gold); border-left: 3px solid var(--gold); }
+  .speaker-label.action { background: linear-gradient(90deg, #0a2000, #0a3000); color: var(--green); border-left: 3px solid var(--green); }
+  .speaker-label.cue { background: linear-gradient(90deg, #200a0a, #300a0a); color: var(--red); border-left: 3px solid var(--red); }
+
+  .speaker-icon { font-size: 14px; }
+
+  .script-text {
+    background: rgba(0,0,0,0.3);
+    padding: 14px 16px;
+    font-size: 16px;
+    line-height: 1.7;
+    color: var(--white);
+    font-weight: 400;
+    letter-spacing: 0.3px;
+  }
+
+  .script-text em {
+    color: var(--gray);
+    font-style: italic;
+    font-size: 13px;
+    font-family: 'Share Tech Mono', monospace;
+  }
+
+  .script-text strong { color: var(--gold); font-weight: 700; }
+
+  .script-text .highlight {
+    background: rgba(0,229,255,0.1);
+    border-left: 2px solid var(--cyan);
+    padding: 8px 12px;
+    margin: 8px 0;
+    display: block;
+    font-size: 15px;
+    color: var(--cyan);
+  }
+
+  .key-point {
+    background: rgba(255,193,7,0.08);
+    border: 1px solid rgba(255,193,7,0.3);
+    border-radius: 6px;
+    padding: 12px 16px;
+    margin: 10px 0;
+    font-size: 14px;
+    color: var(--gold);
+  }
+
+  .key-point h4 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+    opacity: 0.7;
+  }
+
+  .key-point ul { padding-left: 16px; }
+  .key-point ul li { margin: 5px 0; font-size: 14px; color: var(--white); }
+
+  .qa-box {
+    background: rgba(0,229,255,0.05);
+    border: 1px solid rgba(0,229,255,0.2);
+    border-radius: 6px;
+    padding: 14px 16px;
+    margin: 10px 0;
+  }
+
+  .qa-box h4 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .qa-item {
+    margin: 10px 0;
+    padding: 10px 12px;
+    background: rgba(0,0,0,0.3);
+    border-radius: 4px;
+  }
+
+  .qa-q { color: var(--gold); font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+  .qa-a { color: var(--white); font-size: 14px; line-height: 1.6; }
+
+  .cta-box {
+    background: linear-gradient(135deg, rgba(255,193,7,0.1), rgba(0,229,255,0.1));
+    border: 2px solid var(--gold);
+    border-radius: 8px;
+    padding: 16px 20px;
+    margin: 14px 0;
+    text-align: center;
+  }
+
+  .cta-box h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 14px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+  }
+
+  .cta-script {
+    font-size: 18px;
+    color: var(--white);
+    line-height: 1.7;
+    font-weight: 600;
+  }
+
+  .mark-done-btn {
+    margin-top: 14px;
+    width: 100%;
+    padding: 12px;
+    background: transparent;
+    border: 1px solid var(--green);
+    color: var(--green);
+    font-family: 'Orbitron', sans-serif;
+    font-size: 11px;
+    letter-spacing: 2px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+  }
+
+  .mark-done-btn:hover { background: var(--green); color: #000; }
+  .mark-done-btn.done-btn { background: rgba(0,255,136,0.1); }
+
+  /* NOTES */
+  .notes-section {
+    margin: 30px 0 10px;
+    padding: 20px;
+    background: rgba(0,0,0,0.4);
+    border: 1px solid rgba(255,193,7,0.2);
+    border-radius: 8px;
+  }
+
+  .notes-section h3 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 13px;
+    color: var(--gold);
+    letter-spacing: 2px;
+    margin-bottom: 14px;
+  }
+
+  .notes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 12px;
+  }
+
+  .note-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 6px;
+    padding: 14px;
+  }
+
+  .note-card h4 {
+    font-family: 'Orbitron', sans-serif;
+    font-size: 10px;
+    color: var(--cyan);
+    letter-spacing: 1px;
+    margin-bottom: 8px;
+  }
+
+  .note-card p, .note-card li {
+    font-size: 13px;
+    color: var(--white);
+    line-height: 1.6;
+    opacity: 0.85;
+  }
+
+  .note-card ul { padding-left: 14px; }
+  .note-card li { margin: 4px 0; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    font-family: 'Share Tech Mono', monospace;
+    font-size: 12px;
+    color: var(--gray);
+    border-top: 1px solid rgba(0,229,255,0.1);
+    margin-top: 20px;
+  }
+
+  .footer strong { color: var(--cyan); }
+
+  /* Responsive */
+  @media (max-width: 600px) {
+    .timer-display { font-size: 22px; }
+    .seg-title { font-size: 10px; }
+    .script-text { font-size: 15px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-top">
+    <div class="mec-logo">MEC<span>.</span>LIVE</div>
+    <div class="live-badge"><div class="live-dot"></div>ON AIR</div>
+  </div>
+  <div class="episode-title">EPISODE 01 — "WILL AI REPLACE SEAFARERS?" | 55 MINUTES RUNDOWN</div>
+</div>
+
+<!-- TIMER BAR -->
+<div class="timer-bar">
+  <div>
+    <div style="font-size:11px;color:var(--gray);font-family:'Share Tech Mono',monospace;margin-bottom:3px;">ELAPSED TIME</div>
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+  </div>
+  <div class="timer-controls">
+    <button class="btn btn-start" onclick="startTimer()">▶ START</button>
+    <button class="btn btn-pause" onclick="pauseTimer()">⏸ PAUSE</button>
+    <button class="btn btn-reset" onclick="resetTimer()">↺ RESET</button>
+  </div>
+  <div class="segment-info" id="segInfo">
+    <div style="font-size:10px;color:var(--gray);">CURRENT SEGMENT</div>
+    <div id="currentSegName">— Ready —</div>
+    <div id="segTimeLeft" style="color:var(--red);font-size:11px;margin-top:2px;"></div>
+  </div>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-container">
+  <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="progress-labels">
+    <span>00:00</span><span>~14:00</span><span>~28:00</span><span>~45:00</span><span>55:00</span>
+  </div>
+</div>
+
+<!-- SEGMENT PILLS NAV -->
+<div class="seg-nav">
+  <div class="seg-pill active" onclick="scrollToSeg(0)" id="pill-0">① OPENING</div>
+  <div class="seg-pill" onclick="scrollToSeg(1)" id="pill-1">② MEC INTRO</div>
+  <div class="seg-pill" onclick="scrollToSeg(2)" id="pill-2">③ AI DEBATE</div>
+  <div class="seg-pill" onclick="scrollToSeg(3)" id="pill-3">④ Q&A LIVE</div>
+  <div class="seg-pill" onclick="scrollToSeg(4)" id="pill-4">⑤ CLOSING CTA</div>
+</div>
+
+<!-- CONTENT -->
+<div class="content">
+
+  <!-- ========== SEGMENT 1 ========== -->
+  <div class="segment-card active-seg" id="seg-0">
+    <div class="seg-header" onclick="toggleSeg(0)">
+      <div class="seg-number">01</div>
+      <div class="seg-meta">
+        <div class="seg-title">SEGMENT 01 — OPENING</div>
+        <div class="seg-subtitle">Host Opening · Welcome · Audience Hook</div>
+      </div>
+      <div class="seg-duration">5 MIN<br><small style="color:var(--gray);font-size:10px;">0:00–5:00</small></div>
+      <div class="seg-status" id="status-0">📍</div>
+    </div>
+    <div class="seg-body open" id="body-0">
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — OPENING LINE</div>
+        <div class="script-text">
+          <em>[Smile to camera, confident, warm energy]</em><br><br>
+          "Hello everyone, <strong>welcome to MEC Live</strong> — the show where <strong>maritime meets the future!</strong>"<br><br>
+          "I'm your host today, and I'm so excited to have you here — whether you're watching from Surabaya, Jakarta, Makassar, or anywhere in the world..."<br><br>
+          "Before we start — <strong>drop your location in the comments!</strong> Let's see how many cities are joining us right now!"<br><br>
+          <em>[Pause 10 seconds — let comments flow]</em><br><br>
+          "Amazing! So many of you... Now, let me ask you one BIG question —"<br><br>
+          <span class="highlight">💥 "If AI can navigate a ship, control the engine, and monitor everything automatically... do we still need seafarers?"</span>
+          <br>
+          "That is EXACTLY what we're going to talk about today."
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — GUEST INTRODUCTION</div>
+        <div class="script-text">
+          "And to answer that question, I have with me today a man who has spent <strong>30 years on the ocean</strong> — as an engineer, as a professor, and now as the co-founder of MEC..."<br><br>
+          "Please welcome — <strong>Mr. Rafael Sukirno, Chief Engineer!</strong>"<br><br>
+          <em>[Applause sound effect or clap emoji prompt in comments]</em>
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label rafael"><span class="speaker-icon">⚓</span>RAFAEL — BRIEF SELF-INTRO</div>
+        <div class="script-text">
+          "Thank you! Hello everyone, <strong>Assalamualaikum</strong>, good evening, good morning — wherever you are!"<br><br>
+          "So... my name is Rafael Sukirno. I started sailing in <strong>1991</strong> — yes, before many of you were born!"<br><br>
+          <em>[Slight laugh, casual]</em><br><br>
+          "I've worked on bulk carriers, tankers, container ships — sailed to <strong>Europe, Asia, the Middle East</strong>..."<br><br>
+          "And now, I teach at <strong>Politeknik Pelayaran Surabaya</strong> and <strong>Universitas Hang Tuah</strong>. But MORE importantly — I co-founded <strong>MEC: Maritime English Center</strong> right here in Pare, Kediri."<br><br>
+          "So tonight — let's talk about the future that is happening <em>right now</em>."
+        </div>
+      </div>
+
+      <button class="mark-done-btn" id="done-0" onclick="markDone(0)">✓ MARK SEGMENT DONE</button>
+    </div>
+  </div>
+
+  <!-- ========== SEGMENT 2 ========== -->
+  <div class="segment-card" id="seg-1">
+    <div class="seg-header" onclick="toggleSeg(1)">
+      <div class="seg-number gold">02</div>
+      <div class="seg-meta">
+        <div class="seg-title">SEGMENT 02 — MEC INTRODUCTION</div>
+        <div class="seg-subtitle">What is MEC · Value Proposition · Community</div>
+      </div>
+      <div class="seg-duration">10 MIN<br><small style="color:var(--gray);font-size:10px;">5:00–15:00</small></div>
+      <div class="seg-status" id="status-1">⏳</div>
+    </div>
+    <div class="seg-body" id="body-1">
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — TRANSITION TO MEC</div>
+        <div class="script-text">
+          "Before we dive into the AI debate — Mr. Rafael, many people are asking in the comments: <strong>What exactly IS MEC?</strong>"<br><br>
+          "Is it just an English course? Or something bigger?"
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label rafael"><span class="speaker-icon">⚓</span>RAFAEL — EXPLAIN MEC</div>
+        <div class="script-text">
+          "Great question. And the answer is — <strong>MEC is NOT just an English course.</strong>"<br><br>
+          "MEC stands for <strong>Maritime English Center</strong>. But what we actually do is bigger than language training."<br><br>
+          "We train people for the <strong>future of the maritime industry</strong> — which includes English, yes, but also: <strong>AI literacy, maritime career strategy, digital skills, and leadership.</strong>"<br><br>
+          "Because here's the truth: <strong>the shipping industry is going through the biggest transformation in 200 years.</strong>"<br><br>
+          "And the seafarers — the cadets — the shore-based professionals — many of them don't know what's coming."<br><br>
+          <span class="highlight">🎯 "MEC exists to bridge that gap. We help maritime people not just survive — but LEAD the future."</span>
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — FOLLOW-UP</div>
+        <div class="script-text">
+          "That's powerful! So MEC is based in Pare, Kediri — the famous 'Kampung Inggris' — right?"<br><br>
+          "But your target is maritime people from all over Indonesia?"
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label rafael"><span class="speaker-icon">⚓</span>RAFAEL — MEC LOCATION ADVANTAGE</div>
+        <div class="script-text">
+          "Exactly! Pare — Kampung Inggris — is already famous as the best place in Indonesia to improve your English fast."<br><br>
+          "But we took it further. We brought <strong>maritime expertise INTO Kampung Inggris.</strong>"<br><br>
+          "So when you come to MEC — you don't just improve your English. You improve your <strong>maritime English</strong> — the language that gets you hired on international ships."<br><br>
+          "Plus... you train in the most immersive English environment in Indonesia."<br><br>
+          "No other maritime training center does this. <strong>MEC is the first.</strong>"
+        </div>
+      </div>
+
+      <div class="key-point">
+        <h4>📌 KEY TALKING POINTS — MEC VALUE</h4>
+        <ul>
+          <li>MEC = Maritime English + Career Readiness + Future Skills</li>
+          <li>Location: Pare (Kampung Inggris) = immersive English environment</li>
+          <li>Target: Cadets, fresh graduates, maritime professionals, shore staff</li>
+          <li>Unique: Maritime domain expertise + English training = nowhere else in Indonesia</li>
+        </ul>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label action"><span class="speaker-icon">📣</span>ACTION — ENGAGEMENT CTA</div>
+        <div class="script-text">
+          <em>[HOST says this]</em><br><br>
+          "If you're a cadet or maritime professional — <strong>type 'MEC' in the comments</strong> right now! Let's see how many future maritime leaders are watching!"<br><br>
+          <em>[Pause 15 seconds — react to comments]</em>
+        </div>
+      </div>
+
+      <button class="mark-done-btn" id="done-1" onclick="markDone(1)">✓ MARK SEGMENT DONE</button>
+    </div>
+  </div>
+
+  <!-- ========== SEGMENT 3 ========== -->
+  <div class="segment-card" id="seg-2">
+    <div class="seg-header" onclick="toggleSeg(2)">
+      <div class="seg-number" style="background:var(--red);">03</div>
+      <div class="seg-meta">
+        <div class="seg-title">SEGMENT 03 — THE MAIN DEBATE</div>
+        <div class="seg-subtitle">"Will AI Replace Seafarers?" — Deep Discussion</div>
+      </div>
+      <div class="seg-duration">20 MIN<br><small style="color:var(--gray);font-size:10px;">15:00–35:00</small></div>
+      <div class="seg-status" id="status-2">⏳</div>
+    </div>
+    <div class="seg-body" id="body-2">
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — DEBATE OPENER</div>
+        <div class="script-text">
+          "Alright, the moment we've all been waiting for!"<br><br>
+          "Mr. Rafael — everywhere I look, people are talking about AI. Self-driving cars, AI doctors, AI lawyers..."<br><br>
+          "And now — <strong>autonomous ships.</strong> Companies like Rolls-Royce, Kongsberg — they're building ships that can sail themselves."<br><br>
+          "So let me ask you directly — <strong>should seafarers be worried?</strong>"
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label rafael"><span class="speaker-icon">⚓</span>RAFAEL — POINT 1: THE REALITY</div>
+        <div class="script-text">
+          "Okay, let me be very honest. Because I've seen this industry from the inside — from the engine room, from the bridge, from the classroom."<br><br>
+          "Yes — AI IS changing maritime. This is real. It's not science fiction."<br><br>
+          "We already have ships with AI-assisted navigation, predictive maintenance systems, automated cargo monitoring..."<br><br>
+          "In 2024, Yara Birkeland — a fully electric, autonomous container ship — was already operating in Norway."<br><br>
+          <span class="highlight">⚡ "But here's what most people get WRONG: Automation doesn't eliminate seafarers. It CHANGES what seafarers must know."</span>
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — CHALLENGE</div>
+        <div class="script-text">
+          "But Mr. Rafael — if a ship can navigate itself, if AI can monitor the engine 24/7 — why would a company pay 20 crew members when AI can do it for free?"
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label rafael"><span class="speaker-icon">⚓</span>RAFAEL — POINT 2: THE COUNTER-ARGUMENT</div>
+        <div class="script-text">
+          "Perfect question. And I love that you challenged me!"<br><br>
+          "Here's the answer: <strong>three words — Accountability, Emergency, Complexity.</strong>"<br><br>
+          "<strong>Accountability:</strong> Under international maritime law — SOLAS, ISM Code — every ship must have a responsible human officer. AI cannot be legally responsible for a collision or oil spill."<br><br>
+          "<strong>Emergency:</strong> When a storm hits at 3am in the Pacific, and three systems fail simultaneously — you need human judgement. AI makes decisions based on data it was trained on. The ocean doesn't always follow the training data."<br><br>
+          "<strong>Complexity:</strong> Ships are not cars on roads. Every port, every cargo, every weather condition, every crew mix is different. The human brain handles this complexity better than any current AI system."<br><br>
+          <span class="highlight">🔑 "The future is not 'AI instead of seafarers.' The future is: 'Seafarers who UNDERSTAND and CONTROL AI' — versus seafarers who don't."</span>
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — PIVOT TO OPPORTUNITY</div>
+        <div class="script-text">
+          "That's a really important distinction! So you're saying — this is actually an OPPORTUNITY?"
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label rafael"><span class="speaker-icon">⚓</span>RAFAEL — POINT 3: THE OPPORTUNITY</div>
+        <div class="script-text">
+          "Absolutely. Let me give you a concrete picture."<br><br>
+          "Right now, the highest-paid maritime jobs are NOT just traditional captain and chief engineer."<br><br>
+          "The new high-demand jobs are:<br>
+          — <strong>Maritime Cyber Security Officer</strong><br>
+          — <strong>MASS Operations Specialist</strong> (Maritime Autonomous Surface Ship)<br>
+          — <strong>Predictive Maintenance Engineer</strong><br>
+          — <strong>Shore Control Center Operator</strong><br>
+          — <strong>Maritime AI Integration Specialist</strong>"<br><br>
+          "These jobs pay MORE. And they require <strong>English + AI literacy + maritime knowledge.</strong>"<br><br>
+          "That's exactly what MEC trains people for."
+        </div>
+      </div>
+
+      <div class="key-point">
+        <h4>📌 KEY STATISTICS — USE THESE IF ASKED</h4>
+        <ul>
+          <li>Global seafarer shortage: 16,500+ officers by 2026 (BIMCO/ICS Manpower Report)</li>
+          <li>AI in shipping market: projected $8.4 billion by 2030</li>
+          <li>Marlins Test average Indonesian seafarer score: needs improvement in technical English</li>
+          <li>IMO Maritime 2050 Strategy: zero carbon emissions — massive new tech skill demand</li>
+        </ul>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label both"><span class="speaker-icon">💬</span>BOTH — INTERACTIVE MOMENT</div>
+        <div class="script-text">
+          <em>[HOST reads out loud from comments]</em><br><br>
+          "Let's see what our audience thinks! I'm reading some comments..."<br><br>
+          <em>[Read 3-4 comments live, react naturally, Rafael responds briefly]</em><br><br>
+          "If you have a question — <strong>type it NOW!</strong> We'll answer in the Q&A segment coming up!"
+        </div>
+      </div>
+
+      <button class="mark-done-btn" id="done-2" onclick="markDone(2)">✓ MARK SEGMENT DONE</button>
+    </div>
+  </div>
+
+  <!-- ========== SEGMENT 4 ========== -->
+  <div class="segment-card" id="seg-3">
+    <div class="seg-header" onclick="toggleSeg(3)">
+      <div class="seg-number green">04</div>
+      <div class="seg-meta">
+        <div class="seg-title">SEGMENT 04 — LIVE Q&A</div>
+        <div class="seg-subtitle">Audience Questions · Real Answers · Engagement Peak</div>
+      </div>
+      <div class="seg-duration">15 MIN<br><small style="color:var(--gray);font-size:10px;">35:00–50:00</small></div>
+      <div class="seg-status" id="status-3">⏳</div>
+    </div>
+    <div class="seg-body" id="body-3">
+
+      <div class="speaker-block">
+        <div class="speaker-label host"><span class="speaker-icon">🎤</span>HOST — Q&A OPENER</div>
+        <div class="script-text">
+          "Okay everyone — Q&A time! I have Mr. Rafael right here and he has <strong>30 years of maritime experience</strong> — ask him ANYTHING!"<br><br>
+          "I'm going to pick the best questions from the comments..."<br><br>
+          <em>[Scan comments, pick 4-5 questions]</em>
+        </div>
+      </div>
+
+      <div class="qa-box">
+        <h4>📋 PREPARED ANSWERS — COMMON QUESTIONS</h4>
+
+        <div class="qa-item">
+          <div class="qa-q">Q: "How important is English for a seafarer?"</div>
+          <div class="qa-a"><strong>RAFAEL:</strong> "Critical. STCW Convention requires English as the working language on international ships. The Marlins Test — which most international crewing agencies require — tests your maritime English directly. Your English level literally determines which ships you can work on. A Chief Officer on an international tanker earns 3-4x more than on a domestic vessel. The difference? English."</div>
+        </div>
+
+        <div class="qa-item">
+          <div class="qa-q">Q: "I'm a cadet / fresh graduate. How do I get hired on a good ship?"</div>
+          <div class="qa-a"><strong>RAFAEL:</strong> "Three things matter: your certificate, your English, and your attitude. Most cadets have the certificate. Most cadets don't have strong English. If you walk into a crewing interview and speak confidently in English — you're already in the top 20%. At MEC, we specifically prepare people for this moment."</div>
+        </div>
+
+        <div class="qa-item">
+          <div class="qa-q">Q: "Is it too late to learn English if I'm already a senior officer?"</div>
+          <div class="qa-a"><strong>RAFAEL:</strong> "I started improving my professional English after 10 years at sea. It's never too late. In fact, senior officers who improve their English unlock shore-based career opportunities — port operations, maritime education, marine surveying, shipbroking. These are excellent second careers."</div>
+        </div>
+
+        <div class="qa-item">
+          <div class="qa-q">Q: "What will AI do to jobs in the next 10 years?"</div>
+          <div class="qa-a"><strong>RAFAEL:</strong> "AI will eliminate jobs that are 100% routine and repetitive. In maritime, these are some administrative roles and basic monitoring tasks. But AI will CREATE more jobs for people who can work WITH AI — supervise it, program it, troubleshoot it. The key is to upgrade your skills NOW, before the wave hits."</div>
+        </div>
+
+        <div class="qa-item">
+          <div class="qa-q">Q: "What makes MEC different from other English courses in Pare?"</div>
+          <div class="qa-a"><strong>RAFAEL:</strong> "Most English courses in Pare train general English — conversation, TOEFL, IELTS. These are great. But if you're a seafarer, you need MARITIME English — SMCP (Standard Marine Communication Phrases), technical vocabulary, emergency communication. MEC is the only center in Kampung Inggris that specializes in this. We also cover career strategy, AI tools, and maritime industry knowledge."</div>
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label cue"><span class="speaker-icon">⏰</span>TIME CUE — 5 MINUTES LEFT</div>
+        <div class="script-text">
+          <em>[HOST — when Q&A reaches 5 minutes remaining]</em><br><br>
+          "We have time for one more question — and then I have something VERY exciting to announce, so don't go anywhere!"
+        </div>
+      </div>
+
+      <button class="mark-done-btn" id="done-3" onclick="markDone(3)">✓ MARK SEGMENT DONE</button>
+    </div>
+  </div>
+
+  <!-- ========== SEGMENT 5 ========== -->
+  <div class="segment-card" id="seg-4">
+    <div class="seg-header" onclick="toggleSeg(4)">
+      <div class="seg-number" style="background:var(--gold);color:#000;">05</div>
+      <div class="seg-meta">
+        <div class="seg-title">SEGMENT 05 — CLOSING & CTA</div>
+        <div class="seg-subtitle">Webinar Offer · Call-to-Action · Closing</div>
+      </div>
+      <div class="seg-duration">5 MIN<br><small style="color:var(--gray);font-size:10px;">50:00–55:00</small></div>
+      <div class="seg-status" id="status-4">⏳</div>
+    </div>
+    <div class="seg-body" id="body-4">
+
+      <div class="speaker-block">
+        <div class="speaker-label rafael"><span class="speaker-icon">⚓</span>RAFAEL — CLOSING MESSAGE</div>
+        <div class="script-text">
+          "Before we close — I want to say something important."<br><br>
+          "Indonesia has <strong>over 200,000 active seafarers</strong>. We are the second largest seafarer-supplying nation in the world."<br><br>
+          "But we are not yet the BEST. Not because of our ability — because of our preparation."<br><br>
+          "Language barriers. Lack of digital skills. Unfamiliarity with new technology."<br><br>
+          "MEC exists to change this. One seafarer at a time. One cadet at a time."<br><br>
+          <span class="highlight">🌊 "The ocean doesn't change. But the ships do. And the people who sail them — must evolve too."</span><br><br>
+          "Thank you for being here tonight. You're already ahead — because you're learning, you're asking questions, you're investing in yourself."
+        </div>
+      </div>
+
+      <div class="cta-box">
+        <h3>🚀 WEBINAR CTA — HOST DELIVERS THIS</h3>
+        <div class="cta-script">
+          "Now — if tonight's conversation made you think, made you curious, or made you realize you need to level up..."<br><br>
+          "We are launching the <strong>first MEC Webinar</strong>!"<br><br>
+          "<strong>'AI & Maritime Industry 2030: Threat or Opportunity?'</strong>"<br><br>
+          "This is a <strong>3-hour deep-dive webinar</strong> where Mr. Rafael and the MEC team will give you a complete roadmap."<br><br>
+          "How to use AI in your maritime career. How to pass the Marlins Test. How to position yourself for the next 10 years."<br><br>
+          "<strong>Early bird price: only Rp 99,000.</strong>"<br><br>
+          "Registration link is in the BIO and in the COMMENTS right now."<br><br>
+          "First 50 registrants get a <strong>FREE Maritime English Starter Kit</strong> — PDF guide worth Rp 150,000 — absolutely free."<br><br>
+          "<strong>Seats are limited. Don't miss this.</strong>"
+        </div>
+      </div>
+
+      <div class="speaker-block">
+        <div class="speaker-label both"><span class="speaker-icon">🎬</span>BOTH — FINAL SIGN-OFF</div>
+        <div class="script-text">
+          <em>[HOST]</em> "Thank you so much Mr. Rafael! This was incredible!"<br><br>
+          <em>[RAFAEL]</em> "Thank you everyone! Remember — <strong>the sea has no limits, and neither should you!</strong> See you at the webinar!"<br><br>
+          <em>[HOST]</em> "That's all for tonight's MEC Live! Follow our page for more content, share this video with your fellow seafarers and cadets — and we'll see you very soon!"<br><br>
+          "<strong>From MEC — Maritime English Center — Pare, Kediri — good night, and safe sailing!</strong>"<br><br>
+          <em>[Wave, smile, hold for 10 seconds before ending stream]</em>
+        </div>
+      </div>
+
+      <button class="mark-done-btn" id="done-4" onclick="markDone(4)">✓ MARK SEGMENT DONE</button>
+    </div>
+  </div>
+
+  <!-- QUICK NOTES -->
+  <div class="notes-section">
+    <h3>📋 PRE-LIVE CHECKLIST & QUICK REFERENCE</h3>
+    <div class="notes-grid">
+      <div class="note-card">
+        <h4>🎯 BEFORE GOING LIVE</h4>
+        <ul>
+          <li>Test audio & video quality</li>
+          <li>Webinar registration link ready in comments</li>
+          <li>Pin registration link as top comment</li>
+          <li>Both host & Rafael briefed on rundown</li>
+          <li>Timer started at 00:00</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>⚓ RAFAEL KEY PHRASES</h4>
+        <ul>
+          <li>"The ocean doesn't change — but the ships do."</li>
+          <li>"AI changes WHAT seafarers must know, not IF they're needed."</li>
+          <li>"English is not just language — it's your career passport."</li>
+          <li>"MEC is the bridge between tradition and the future."</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>🎤 HOST KEY PHRASES</h4>
+        <ul>
+          <li>"Drop your location in comments!"</li>
+          <li>"Type MEC if you're maritime!"</li>
+          <li>"Link is in the bio — first 50 get free kit!"</li>
+          <li>"Share this to your cadet friends!"</li>
+        </ul>
+      </div>
+      <div class="note-card">
+        <h4>🚨 IF SOMETHING GOES WRONG</h4>
+        <ul>
+          <li>Audio issue: "Bear with us, we're fixing technical issue" — keep smiling</li>
+          <li>Awkward silence: Host asks audience question</li>
+          <li>Difficult comment: "Great point, let's address that in the webinar!"</li>
+          <li>Running late: Skip Q&A, go straight to CTA</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  <strong>MEC LIVE STREAMING SCRIPT</strong> — Episode 01: "Will AI Replace Seafarers?"<br>
+  Total Duration: 55 Minutes · 5 Segments · Platform: YouTube / Facebook / TikTok Live<br><br>
+  Author: <strong>Rafael Sukirno, CE</strong> · Maritime English Center (MEC) · Pare, Kediri
+</div>
+
+<script>
+  // TIMER
+  let seconds = 0;
+  let timerInterval = null;
+  let running = false;
+
+  const segmentTimes = [300, 600, 1200, 900, 300]; // seconds each
+  const segmentNames = ["Opening", "MEC Introduction", "AI Debate", "Live Q&A", "Closing & CTA"];
+  let doneSegs = [false, false, false, false, false];
+
+  function startTimer() {
+    if (!running) {
+      running = true;
+      timerInterval = setInterval(() => {
+        seconds++;
+        updateTimerDisplay();
+        updateProgress();
+        updateSegmentInfo();
+      }, 1000);
+    }
+  }
+
+  function pauseTimer() {
+    running = false;
+    clearInterval(timerInterval);
+  }
+
+  function resetTimer() {
+    pauseTimer();
+    seconds = 0;
+    updateTimerDisplay();
+    updateProgress();
+    document.getElementById('currentSegName').textContent = '— Ready —';
+    document.getElementById('segTimeLeft').textContent = '';
+  }
+
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function updateTimerDisplay() {
+    const h = Math.floor(seconds / 3600);
+    const m = Math.floor((seconds % 3600) / 60);
+    const s = seconds % 60;
+    document.getElementById('timerDisplay').textContent = `${pad(h)}:${pad(m)}:${pad(s)}`;
+  }
+
+  function updateProgress() {
+    const totalSecs = 55 * 60;
+    const pct = Math.min((seconds / totalSecs) * 100, 100);
+    document.getElementById('progressFill').style.width = pct + '%';
+  }
+
+  function updateSegmentInfo() {
+    let cumulative = 0;
+    for (let i = 0; i < segmentTimes.length; i++) {
+      cumulative += segmentTimes[i];
+      if (seconds < cumulative) {
+        const segStart = cumulative - segmentTimes[i];
+        const segElapsed = seconds - segStart;
+        const segRemaining = segmentTimes[i] - segElapsed;
+        const m = Math.floor(segRemaining / 60);
+        const s = segRemaining % 60;
+        document.getElementById('currentSegName').textContent = `SEG ${i+1}: ${segmentNames[i].toUpperCase()}`;
+        const leftEl = document.getElementById('segTimeLeft');
+        leftEl.textContent = `${pad(m)}:${pad(s)} remaining`;
+        leftEl.style.color = segRemaining < 60 ? 'var(--red)' : 'var(--gold)';
+
+        // Update pills
+        document.querySelectorAll('.seg-pill').forEach((p,pi) => {
+          p.classList.toggle('active', pi === i);
+        });
+        return;
+      }
+    }
+    document.getElementById('currentSegName').textContent = 'STREAM COMPLETE';
+    document.getElementById('segTimeLeft').textContent = '';
+  }
+
+  // TOGGLE SEGMENTS
+  function toggleSeg(i) {
+    const body = document.getElementById('body-' + i);
+    body.classList.toggle('open');
+  }
+
+  // SCROLL TO SEGMENT
+  function scrollToSeg(i) {
+    document.getElementById('seg-' + i).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Update pills
+    document.querySelectorAll('.seg-pill').forEach((p,pi) => {
+      p.classList.toggle('active', pi === i);
+    });
+    // Open that segment body
+    const body = document.getElementById('body-' + i);
+    body.classList.add('open');
+  }
+
+  // MARK DONE
+  function markDone(i) {
+    doneSegs[i] = !doneSegs[i];
+    const card = document.getElementById('seg-' + i);
+    const btn = document.getElementById('done-' + i);
+    const status = document.getElementById('status-' + i);
+
+    if (doneSegs[i]) {
+      card.classList.add('done-seg');
+      card.classList.remove('active-seg');
+      btn.textContent = '↺ MARK UNDONE';
+      btn.classList.add('done-btn');
+      status.textContent = '✅';
+      // Auto-open next segment
+      if (i < 4) {
+        const nextCard = document.getElementById('seg-' + (i+1));
+        nextCard.classList.add('active-seg');
+        document.getElementById('body-' + (i+1)).classList.add('open');
+        nextCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    } else {
+      card.classList.remove('done-seg');
+      btn.textContent = '✓ MARK SEGMENT DONE';
+      btn.classList.remove('done-btn');
+      status.textContent = '⏳';
+    }
+  }
+</script>
+
+</body>
+</html>
